@@ -5,37 +5,37 @@
 
   /* Strict Two-Colour Palette */
   --navy: #172b4d;
-  --off-white: #f5f6f8;
+  --beige: #f3e8d2;
 
-  /* Semantic Surface & Text Tokens (derived solely from #172B4D & #F5F6F8) */
-  --bg: var(--off-white);
-  --bg-subtle: rgba(23, 43, 77, 0.045);
-  --surface: var(--off-white);
-  --surface-hover: rgba(23, 43, 77, 0.04);
-  --surface-active: rgba(23, 43, 77, 0.08);
-  --border: rgba(23, 43, 77, 0.13);
-  --border-strong: rgba(23, 43, 77, 0.28);
+  /* Semantic Surface & Text Tokens (derived solely from #172B4D & #F3E8D2) */
+  --bg: var(--beige);
+  --bg-subtle: rgba(23, 43, 77, 0.05);
+  --surface: var(--beige);
+  --surface-hover: rgba(23, 43, 77, 0.045);
+  --surface-active: rgba(23, 43, 77, 0.085);
+  --border: rgba(23, 43, 77, 0.14);
+  --border-strong: rgba(23, 43, 77, 0.3);
 
   --text: var(--navy);
-  --text-secondary: rgba(23, 43, 77, 0.78);
-  --text-muted: rgba(23, 43, 77, 0.58);
+  --text-secondary: rgba(23, 43, 77, 0.8);
+  --text-muted: rgba(23, 43, 77, 0.6);
 
   /* Navigation (Deep Navy rail) */
   --sidebar-bg: var(--navy);
-  --sidebar-text: var(--off-white);
-  --sidebar-muted: rgba(245, 246, 248, 0.68);
-  --sidebar-border: rgba(245, 246, 248, 0.14);
-  --sidebar-hover: rgba(245, 246, 248, 0.09);
-  --sidebar-active-bg: var(--off-white);
+  --sidebar-text: var(--beige);
+  --sidebar-muted: rgba(243, 232, 210, 0.7);
+  --sidebar-border: rgba(243, 232, 210, 0.14);
+  --sidebar-hover: rgba(243, 232, 210, 0.09);
+  --sidebar-active-bg: var(--beige);
   --sidebar-active-text: var(--navy);
-  --sidebar-card-bg: rgba(245, 246, 248, 0.06);
+  --sidebar-card-bg: rgba(243, 232, 210, 0.06);
 
   /* Interactive & Emphasis */
   --accent: var(--navy);
   --accent-hover: rgba(23, 43, 77, 0.88);
-  --accent-contrast: var(--off-white);
-  --accent-soft: rgba(23, 43, 77, 0.07);
-  --accent-border: rgba(23, 43, 77, 0.24);
+  --accent-contrast: var(--beige);
+  --accent-soft: rgba(23, 43, 77, 0.075);
+  --accent-border: rgba(23, 43, 77, 0.25);
   --accent-text: var(--navy);
 
   --radius-sm: 6px;
@@ -52,36 +52,36 @@
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* Inverted Two-Colour Mode (still strictly #172B4D & #F5F6F8) */
+/* Inverted Two-Colour Mode (still strictly #172B4D & #F3E8D2) */
 [data-theme='dark'] {
   color-scheme: dark;
   --bg: var(--navy);
-  --bg-subtle: rgba(245, 246, 248, 0.06);
+  --bg-subtle: rgba(243, 232, 210, 0.06);
   --surface: var(--navy);
-  --surface-hover: rgba(245, 246, 248, 0.05);
-  --surface-active: rgba(245, 246, 248, 0.1);
-  --border: rgba(245, 246, 248, 0.16);
-  --border-strong: rgba(245, 246, 248, 0.34);
+  --surface-hover: rgba(243, 232, 210, 0.05);
+  --surface-active: rgba(243, 232, 210, 0.1);
+  --border: rgba(243, 232, 210, 0.16);
+  --border-strong: rgba(243, 232, 210, 0.34);
 
-  --text: var(--off-white);
-  --text-secondary: rgba(245, 246, 248, 0.82);
-  --text-muted: rgba(245, 246, 248, 0.6);
+  --text: var(--beige);
+  --text-secondary: rgba(243, 232, 210, 0.84);
+  --text-muted: rgba(243, 232, 210, 0.62);
 
   --sidebar-bg: var(--navy);
-  --sidebar-text: var(--off-white);
-  --sidebar-muted: rgba(245, 246, 248, 0.66);
-  --sidebar-border: rgba(245, 246, 248, 0.16);
-  --sidebar-hover: rgba(245, 246, 248, 0.08);
-  --sidebar-active-bg: var(--off-white);
+  --sidebar-text: var(--beige);
+  --sidebar-muted: rgba(243, 232, 210, 0.68);
+  --sidebar-border: rgba(243, 232, 210, 0.16);
+  --sidebar-hover: rgba(243, 232, 210, 0.08);
+  --sidebar-active-bg: var(--beige);
   --sidebar-active-text: var(--navy);
-  --sidebar-card-bg: rgba(245, 246, 248, 0.06);
+  --sidebar-card-bg: rgba(243, 232, 210, 0.06);
 
-  --accent: var(--off-white);
-  --accent-hover: rgba(245, 246, 248, 0.88);
+  --accent: var(--beige);
+  --accent-hover: rgba(243, 232, 210, 0.88);
   --accent-contrast: var(--navy);
-  --accent-soft: rgba(245, 246, 248, 0.09);
-  --accent-border: rgba(245, 246, 248, 0.28);
-  --accent-text: var(--off-white);
+  --accent-soft: rgba(243, 232, 210, 0.09);
+  --accent-border: rgba(243, 232, 210, 0.28);
+  --accent-text: var(--beige);
 
   --shadow-sm: none;
   --shadow-md: 0 12px 28px -10px rgba(23, 43, 77, 0.45);
@@ -160,13 +160,13 @@ ol {
 
 @keyframes pulseDotLight {
   0% {
-    box-shadow: 0 0 0 0 rgba(245, 246, 248, 0.45);
+    box-shadow: 0 0 0 0 rgba(243, 232, 210, 0.45);
   }
   70% {
-    box-shadow: 0 0 0 6px rgba(245, 246, 248, 0);
+    box-shadow: 0 0 0 6px rgba(243, 232, 210, 0);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(245, 246, 248, 0);
+    box-shadow: 0 0 0 0 rgba(243, 232, 210, 0);
   }
 }
 
@@ -246,9 +246,9 @@ ol {
   text-transform: uppercase;
   padding: 2px 7px;
   border-radius: var(--radius-full);
-  background: rgba(245, 246, 248, 0.12);
+  background: rgba(243, 232, 210, 0.12);
   color: var(--sidebar-text);
-  border: 1px solid rgba(245, 246, 248, 0.24);
+  border: 1px solid rgba(243, 232, 210, 0.24);
 }
 
 .sidebar-close {
@@ -316,13 +316,13 @@ ol {
   font-weight: 600;
   padding: 1px 7px;
   border-radius: var(--radius-full);
-  background: rgba(245, 246, 248, 0.14);
+  background: rgba(243, 232, 210, 0.14);
   color: var(--sidebar-text);
 }
 
 .nav-item.active .nav-item-badge {
   background: var(--navy);
-  color: var(--off-white);
+  color: var(--beige);
 }
 
 .sidebar-live-card {
@@ -339,7 +339,7 @@ ol {
 
 .sidebar-live-card:hover {
   background: var(--sidebar-hover);
-  border-color: rgba(245, 246, 248, 0.28);
+  border-color: rgba(243, 232, 210, 0.28);
 }
 
 .sidebar-live-head {
@@ -354,13 +354,13 @@ ol {
 }
 
 .sidebar-live-card .status-dot.live {
-  background: var(--off-white);
+  background: var(--beige);
   animation: pulseDotLight 2s infinite;
 }
 
 .sidebar-live-card .status-dot.off {
   background: transparent;
-  border: 1.5px solid var(--off-white);
+  border: 1.5px solid var(--beige);
 }
 
 .sidebar-live-teams {
@@ -407,8 +407,8 @@ ol {
 }
 
 .sidebar .avatar {
-  background: var(--off-white);
-  border-color: var(--off-white);
+  background: var(--beige);
+  border-color: var(--beige);
   color: var(--navy);
 }
 
@@ -439,19 +439,19 @@ ol {
 }
 
 .sidebar .btn-primary {
-  background: var(--off-white);
+  background: var(--beige);
   color: var(--navy);
-  border-color: var(--off-white);
+  border-color: var(--beige);
 }
 
 .sidebar .btn-primary:hover:not(:disabled) {
-  background: rgba(245, 246, 248, 0.88);
+  background: rgba(243, 232, 210, 0.88);
 }
 
 .sidebar .btn-secondary {
   background: transparent;
-  color: var(--off-white);
-  border-color: rgba(245, 246, 248, 0.3);
+  color: var(--beige);
+  border-color: rgba(243, 232, 210, 0.3);
 }
 
 .sidebar .btn-secondary:hover:not(:disabled) {
