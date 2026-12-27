@@ -6,6 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>KrikBuzz Live — Real-Time Cricket Analytics & Predictions</title>
     <meta name="description" content="Live cricket scores, ball-by-ball commentary, over predictions, leaderboard, fan chat, and instant match Q&A." />
+    <script>
+      try {
+        var t = localStorage.getItem('krik-theme');
+        if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t;
+      } catch (e) {}
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

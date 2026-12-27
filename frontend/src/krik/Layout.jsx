@@ -121,6 +121,27 @@ export function Layout({ page, user, match, online, chatCount, theme, onToggleTh
         )}
 
         <div className="sidebar-footer">
+          <div className="theme-switch sidebar-theme-switch" role="group" aria-label="Color mode">
+            <button
+              type="button"
+              className={`theme-opt ${theme !== 'dark' ? 'active' : ''}`}
+              aria-pressed={theme !== 'dark'}
+              onClick={() => theme === 'dark' && onToggleTheme()}
+            >
+              <IconSun size={14} />
+              <span>Normal</span>
+            </button>
+            <button
+              type="button"
+              className={`theme-opt ${theme === 'dark' ? 'active' : ''}`}
+              aria-pressed={theme === 'dark'}
+              onClick={() => theme !== 'dark' && onToggleTheme()}
+            >
+              <IconMoon size={14} />
+              <span>Dark</span>
+            </button>
+          </div>
+
           {user ? (
             <>
               <div className="user-row">
@@ -174,15 +195,28 @@ export function Layout({ page, user, match, online, chatCount, theme, onToggleTh
               </span>
             )}
             <StatusPill online={online} />
-            <button
-              type="button"
-              className="btn-icon"
-              onClick={onToggleTheme}
-              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-              title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-            >
-              {theme === 'dark' ? <IconSun size={16} /> : <IconMoon size={16} />}
-            </button>
+            <div className="theme-switch topbar-theme-switch" role="group" aria-label="Color mode">
+              <button
+                type="button"
+                className={`theme-opt ${theme !== 'dark' ? 'active' : ''}`}
+                aria-pressed={theme !== 'dark'}
+                aria-label="Normal mode"
+                onClick={() => theme === 'dark' && onToggleTheme()}
+              >
+                <IconSun size={14} />
+                <span className="theme-opt-label">Normal</span>
+              </button>
+              <button
+                type="button"
+                className={`theme-opt ${theme === 'dark' ? 'active' : ''}`}
+                aria-pressed={theme === 'dark'}
+                aria-label="Dark mode"
+                onClick={() => theme !== 'dark' && onToggleTheme()}
+              >
+                <IconMoon size={14} />
+                <span className="theme-opt-label">Dark</span>
+              </button>
+            </div>
           </div>
         </header>
 
