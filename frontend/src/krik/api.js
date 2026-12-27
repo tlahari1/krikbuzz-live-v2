@@ -112,9 +112,24 @@ export function useLive(id) {
         if (!stopped) connect()
       })
 
+    // HTTP polling fallback so live ball updates keep working even if WebSocket is blocked
+    const poll = setInterval(() => {
+      if (stopped || ws?.readyState === WebSocket.OPEN) return
+      api(`/api/matches/${id}/balls?since=${since}`)
+        .then((d) => {
+          if (stopped || !d.balls.length) return
+          for (const b of d.balls) {
+            since = Math.max(since, b.seq)
+            setBalls((o) => merge(o, b, 'seq'))
+          }
+        })
+        .catch(() => {})
+    }, 3000)
+
     return () => {
       stopped = true
       clearTimeout(timer)
+      clearInterval(poll)
       ws?.close()
     }
   }, [id])

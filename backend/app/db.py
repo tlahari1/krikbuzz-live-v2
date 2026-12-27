@@ -2,8 +2,22 @@ import os
 from sqlalchemy import String, ForeignKey, UniqueConstraint, create_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 
-# SQLite is a LOCAL DEVELOPMENT fallback only; set DATABASE_URL to PostgreSQL in production.
-engine = create_engine(os.getenv("DATABASE_URL", "sqlite:///krikbuzz.db"))
+def _resolve_database_url():
+    raw = os.getenv("DATABASE_URL") or os.getenv("POSTGRES_URL")
+    if raw:
+        if raw.startswith("postgres://"):
+            return "postgresql+psycopg://" + raw[len("postgres://"):]
+        if raw.startswith("postgresql://"):
+            return "postgresql+psycopg://" + raw[len("postgresql://"):]
+        return raw
+    # SQLite fallback: /tmp is writable on serverless platforms like Vercel.
+    if os.getenv("VERCEL"):
+        return "sqlite:////tmp/krikbuzz.db"
+    return "sqlite:///krikbuzz.db"
+
+DATABASE_URL = _resolve_database_url()
+_connect_args = {"check_same_thread": False, "timeout": 15} if DATABASE_URL.startswith("sqlite") else {}
+engine = create_engine(DATABASE_URL, connect_args=_connect_args, pool_pre_ping=True)
 Session = sessionmaker(engine)
 
 class Base(DeclarativeBase): pass

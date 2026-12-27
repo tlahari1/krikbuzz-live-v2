@@ -48,6 +48,14 @@ export function Layout({ page, user, match, online, chatCount, theme, onToggleTh
     ...(isAdmin ? [{ id: 'admin', label: 'Admin Console', icon: IconShield }] : []),
   ]
 
+  const mobileTabs = [
+    { id: 'home', label: 'Home', icon: IconHome },
+    { id: 'match', label: 'Match', icon: IconActivity },
+    { id: 'predict', label: 'Predict', icon: IconTarget },
+    { id: 'leaderboard', label: 'Ranks', icon: IconTrophy },
+    { id: 'chat', label: 'Chat', icon: IconMessage, badge: chatCount > 0 ? String(chatCount) : null },
+  ]
+
   const renderNavItem = (item) => {
     const Icon = item.icon
     const active = page === item.id || (item.id === 'home' && !PAGE_META[page])
@@ -223,6 +231,27 @@ export function Layout({ page, user, match, online, chatCount, theme, onToggleTh
         <main className="page-content" key={page}>
           {children}
         </main>
+
+        <nav className="mobile-bottom-nav" aria-label="Mobile quick navigation">
+          {mobileTabs.map((item) => {
+            const Icon = item.icon
+            const active = page === item.id || (item.id === 'home' && !PAGE_META[page])
+            return (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                className={`mobile-tab ${active ? 'active' : ''}`}
+                aria-current={active ? 'page' : undefined}
+              >
+                <span className="mobile-tab-icon">
+                  <Icon size={19} />
+                  {item.badge && <span className="mobile-tab-dot" aria-hidden="true" />}
+                </span>
+                <span>{item.label}</span>
+              </a>
+            )
+          })}
+        </nav>
       </div>
     </div>
   )

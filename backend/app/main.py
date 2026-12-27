@@ -13,7 +13,42 @@ from .rules import abusive, answer, fallback, points
 from .scoring import next_ball, state
 
 SECRET = os.environ["JWT_SECRET"]
+IS_VERCEL = bool(os.getenv("VERCEL"))
 lock = asyncio.Lock()  # one writer per process: run exactly ONE worker
+_last_tick_at = 0.0
+_seeded = False
+
+def ensure_seeded():
+    global _seeded
+    if _seeded:
+        return
+    Base.metadata.create_all(engine)  # TODO: replace with Alembic
+    with Session.begin() as db:
+        if not db.get(Match, "demo"):
+            db.add(Match(id="demo", title="Demo XI vs Sample XI"))
+        email, pw = os.getenv("ADMIN_EMAIL", "").lower(), os.getenv("ADMIN_PASSWORD")
+        if email and pw and not db.scalar(select(User).where(User.email == email)):
+            db.add(User(email=email, name="Admin", password_hash=hash_pw(pw), role="admin"))
+    _seeded = True
+
+async def maybe_tick_demo():
+    """On serverless platforms without long-lived background loops, advance the demo match on read."""
+    global _last_tick_at
+    ensure_seeded()
+    if not IS_VERCEL:
+        return
+    now = time.time()
+    if now - _last_tick_at < 2.5:
+        return
+    _last_tick_at = now
+    try:
+        ball = await add_ball("demo")
+        with Session.begin() as db:
+            exists = db.scalar(select(Commentary.id).where(Commentary.match_id == "demo", Commentary.seq == ball["seq"]))
+            if not exists:
+                db.add(Commentary(match_id="demo", seq=ball["seq"], text=fallback(ball)))
+    except Exception:
+        logging.exception("serverless tick failed")
 
 def hash_pw(p): return bcrypt.hashpw(p.encode(), bcrypt.gensalt()).decode()
 
@@ -42,18 +77,16 @@ async def simulate_forever():
 
 @asynccontextmanager
 async def lifespan(app):
-    Base.metadata.create_all(engine)  # TODO: replace with Alembic
-    with Session.begin() as db:
-        if not db.get(Match, "demo"):
-            db.add(Match(id="demo", title="Demo XI vs Sample XI"))
-        email, pw = os.getenv("ADMIN_EMAIL", "").lower(), os.getenv("ADMIN_PASSWORD")
-        if email and pw and not db.scalar(select(User).where(User.email == email)):
-            db.add(User(email=email, name="Admin", password_hash=hash_pw(pw), role="admin"))
-    task = asyncio.create_task(simulate_forever())
-    talker = asyncio.create_task(commentate())
+    ensure_seeded()
+    task = talker = None
+    if not IS_VERCEL:
+        task = asyncio.create_task(simulate_forever())
+        talker = asyncio.create_task(commentate())
     yield
-    task.cancel()
-    talker.cancel()
+    if task:
+        task.cancel()
+    if talker:
+        talker.cancel()
 
 app = FastAPI(title="Krikbuzz Live", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=os.getenv("CORS_ORIGINS", "http://localhost:5173").split(","),
@@ -72,6 +105,7 @@ def session_for(u):
 
 @app.post("/api/auth/signup", status_code=201)
 def signup(body: Signup):
+    ensure_seeded()
     try:
         with Session(expire_on_commit=False) as db:
             u = User(email=body.email.lower(), name=body.name, password_hash=hash_pw(body.password))
@@ -82,6 +116,7 @@ def signup(body: Signup):
 
 @app.post("/api/auth/login")
 def login(body: Login):
+    ensure_seeded()
     with Session() as db:
         u = db.scalar(select(User).where(User.email == body.email.lower()))
     if not u or not bcrypt.checkpw(body.password.encode(), u.password_hash.encode()):
@@ -109,21 +144,27 @@ def fan(u=Depends(current_user)):
     return u
 
 def require_match(id):
+    ensure_seeded()
     with Session() as db:
         if not db.get(Match, id):
             raise HTTPException(404, "Match not found")
 
 @app.get("/api/health")
-def health(): return {"status": "ok"}
+def health():
+    ensure_seeded()
+    return {"status": "ok"}
 
 @app.get("/api/matches")
-def matches():
+async def matches():
+    await maybe_tick_demo()
     with Session() as db:
         rows = db.scalars(select(Match)).all()
     return [{"id": m.id, "title": m.title, "teams": m.title.split(" vs "), "score": state(balls_since(m.id))} for m in rows]
 
 @app.get("/api/matches/{id}/balls")
-def get_balls(id: str, since: int = 0):
+async def get_balls(id: str, since: int = 0):
+    if id == "demo":
+        await maybe_tick_demo()
     require_match(id)
     return {"balls": balls_since(id, since)}
 
@@ -140,6 +181,8 @@ async def ws(sock: WebSocket, matchId: str, since: int = 0):
         require_match(matchId)
         chat_id = note_id = 0
         while True:  # replay and live share one DB cursor, so there is no handover gap
+            if matchId == "demo":
+                await maybe_tick_demo()
             for b in balls_since(matchId, since):
                 await sock.send_json({"type": "ball", **b})
                 since, idle = b["seq"], 0.0
