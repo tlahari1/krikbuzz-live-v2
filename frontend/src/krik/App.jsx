@@ -1,40 +1,112 @@
 import { useEffect, useState } from 'react'
 import { useLive, useLoad } from './api'
-import { Admin, Ask, Auth, Board, Chat, Feed, Predict, Score, State } from './pages'
+import { Layout } from './Layout'
+import {
+  AdminView,
+  AskView,
+  AuthView,
+  ChatView,
+  HomeView,
+  LeaderboardView,
+  MatchView,
+  PredictView,
+} from './pages'
 import './style.css'
 
 export default function App() {
-  const [page, setPage] = useState(location.hash.slice(1) || 'home')
+  const [page, setPage] = useState(() => location.hash.slice(1) || 'home')
   const [user, setUser] = useState(() => JSON.parse(sessionStorage.getItem('krik') || 'null'))
+  const [theme, setTheme] = useState(() => localStorage.getItem('krik-theme') || 'light')
+  const [askHistory, setAskHistory] = useState([])
+  const [predictHistory, setPredictHistory] = useState([])
+
   useEffect(() => {
-    const go = () => setPage(location.hash.slice(1) || 'home')
-    addEventListener('hashchange', go)
-    return () => removeEventListener('hashchange', go)
+    const onHash = () => setPage(location.hash.slice(1) || 'home')
+    addEventListener('hashchange', onHash)
+    return () => removeEventListener('hashchange', onHash)
   }, [])
-  const save = u => { u ? sessionStorage.setItem('krik', JSON.stringify(u)) : sessionStorage.removeItem('krik'); setUser(u) }
-  const login = u => { save(u); location.hash = u.user.role === 'admin' ? 'admin' : 'match' }
-  const matches = useLoad('/api/matches', 2000)
-  const match = matches.data?.find(m => m.id === 'demo')
-  const live = useLive('demo')
-  const links = ['home', 'match', 'predict', 'leaderboard', 'chat', 'ask', ...(user?.user.role === 'admin' ? ['admin'] : [])]
-  const score = match ? <Score match={match} balls={live.balls} /> : <State q={matches} empty="No live match." />
-  const views = {
-    home: <><h1>KrikBuzz Live</h1><h2>Live now</h2>{score}<a className="btn" href="#match">Open match centre</a><h2>Upcoming</h2><p>No upcoming matches are scheduled.</p></>,
-    match: <div className="grid">{score}<Feed balls={live.balls} notes={live.notes} /></div>,
-    predict: <Predict user={user} balls={live.balls} />,
-    leaderboard: <Board />,
-    chat: <Chat user={user} chat={live.chat} />,
-    ask: <Ask />,
-    login: <Auth key="in" onLogin={login} />,
-    signup: <Auth key="up" signup onLogin={login} />,
-    admin: <Admin user={user} logout={() => save(null)} />,
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    localStorage.setItem('krik-theme', theme)
+  }, [theme])
+
+  const saveUser = (u) => {
+    if (u) sessionStorage.setItem('krik', JSON.stringify(u))
+    else sessionStorage.removeItem('krik')
+    setUser(u)
   }
-  return <>
-    <nav>
-      {links.map(l => <a key={l} href={`#${l}`} aria-current={page === l ? 'page' : undefined}>{l[0].toUpperCase() + l.slice(1)}</a>)}
-      <span className={live.online ? 'live' : 'err'}>{live.online ? 'Connected' : 'Reconnecting…'}</span>
-      {user ? <button onClick={() => save(null)}>Log out {user.user.name}</button> : <><a href="#login">Log in</a><a className="btn" href="#signup">Sign up</a></>}
-    </nav>
-    <main>{views[page] || views.home}</main>
-  </>
+
+  const handleLogin = (u) => {
+    saveUser(u)
+    location.hash = u.user.role === 'admin' ? 'admin' : 'match'
+  }
+
+  const matches = useLoad('/api/matches', 2000)
+  const match = matches.data?.find((m) => m.id === 'demo')
+  const live = useLive('demo')
+
+  const views = {
+    home: (
+      <HomeView
+        match={match}
+        matches={matches}
+        balls={live.balls}
+        notes={live.notes}
+        online={live.online}
+      />
+    ),
+    match: (
+      <MatchView
+        match={match}
+        matches={matches}
+        balls={live.balls}
+        notes={live.notes}
+        online={live.online}
+      />
+    ),
+    predict: (
+      <PredictView
+        user={user}
+        match={match}
+        balls={live.balls}
+        history={predictHistory}
+        onAddHistory={(item) => setPredictHistory((prev) => [item, ...prev].slice(0, 20))}
+      />
+    ),
+    leaderboard: <LeaderboardView />,
+    chat: <ChatView user={user} chat={live.chat} online={live.online} />,
+    ask: (
+      <AskView
+        history={askHistory}
+        onAddHistory={(item) => setAskHistory((prev) => [item, ...prev].slice(0, 20))}
+      />
+    ),
+    login: <AuthView key="in" onLogin={handleLogin} />,
+    signup: <AuthView key="up" signup onLogin={handleLogin} />,
+    admin: (
+      <AdminView
+        user={user}
+        match={match}
+        balls={live.balls}
+        notes={live.notes}
+        logout={() => saveUser(null)}
+      />
+    ),
+  }
+
+  return (
+    <Layout
+      page={page}
+      user={user}
+      match={match}
+      online={live.online}
+      chatCount={live.chat.length}
+      theme={theme}
+      onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+      onLogout={() => saveUser(null)}
+    >
+      {views[page] || views.home}
+    </Layout>
+  )
 }
